@@ -8,7 +8,7 @@ const noteSchema = new Schema(
       type: String,
       enum: [
         'Work',
-        'personal',
+        'Personal',
         'Meeting',
         'Shopping',
         'Ideas',
