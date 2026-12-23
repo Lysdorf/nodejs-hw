@@ -9,9 +9,9 @@ import {
 } from '../controllers/notesController.js';
 import {
   createNoteSchema,
+  getAllNotesSchema,
   noteIdSchema,
   updateNoteSchema,
-  getAllNotesSchema,
 } from '../validations/notesValidation.js';
 
 const router = Router();
@@ -25,7 +25,8 @@ router.post('/notes', celebrate(createNoteSchema), createNote);
 router.delete('/notes/:noteId', celebrate(noteIdSchema), deleteNote);
 router.patch(
   '/notes/:noteId',
-  celebrate({ ...noteIdSchema, ...updateNoteSchema }),
+  celebrate(noteIdSchema),
+  celebrate(updateNoteSchema),
   updateNote,
 );
 
