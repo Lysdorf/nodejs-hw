@@ -21,7 +21,7 @@ export const authenticate = async (req, res, next) => {
   const isAccessTokenExpired = session.accessTokenValidUntil < new Date();
 
   if (isAccessTokenExpired) {
-    throw (401, 'Access token expired');
+    throw createHttpError(401, 'Access token expired');
   }
 
   const user = await User.findById(session.userId);

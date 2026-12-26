@@ -3,7 +3,7 @@ import createHttpError from 'http-errors';
 import { User } from '../models/user.js';
 
 import { Session } from '../models/session.js';
-import { createSession, setSessionCookie } from '../services/auth.js';
+import { createSession, setSessionCookies } from '../services/auth.js';
 
 export const registerUser = async (req, res) => {
   const { username, email, password } = req.body;
@@ -20,16 +20,14 @@ export const registerUser = async (req, res) => {
   });
 
   const newSession = await createSession(newUser._id);
-  setSessionCookie(res, newSession);
+  setSessionCookies(res, newSession);
 
   res.status(201).json(newUser);
 };
 
 export const loginUser = async (req, res) => {
-  const { login, password } = req.body;
-  const user = await User.findOne({
-    $or: [{ email: login, username: login }],
-  });
+  const { email, password } = req.body;
+  const user = await User.findOne({ email });
 
   if (!user) throw createHttpError(401, 'Invalid credentials');
 
@@ -39,7 +37,7 @@ export const loginUser = async (req, res) => {
   await Session.deleteOne({ userId: user._id });
 
   const newSession = await createSession(user._id);
-  setSessionCookie(res, newSession);
+  setSessionCookies(res, newSession);
 
   res.status(200).json(user);
 };
@@ -72,16 +70,16 @@ export const refreshUserSession = async (req, res) => {
 
   if (isSessionTokenExpired) {
     await Session.deleteOne();
-    res.cookie('accessToken');
-    res.cookie('refreshToken');
-    res.cookie('sessionId');
+    res.clearCookie('accessToken');
+    res.clearCookie('refreshToken');
+    res.clearCookie('sessionId');
     throw createHttpError(401, 'Session token expired');
   }
 
-  await Session.deleteOne();
+  await Session.deleteOne({ _id: sessionId });
 
   const newSession = await createSession(session.userId);
-  setSessionCookie(res, newSession);
+  setSessionCookies(res, newSession);
 
   res.status(200).json({ message: 'Session refreshed' });
 };
